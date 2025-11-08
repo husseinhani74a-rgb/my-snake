@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>حية تتبع الماوس</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #111;
+      cursor: none; /* يخفي شكل الماوس */
+      overflow: hidden;
+    }
+    .segment {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: limegreen;
+      box-shadow: 0 0 8px #0f0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    const numSegments = 20; // عدد حلقات الحية
+    const segments = [];
+
+    // إنشاء حلقات الحية
+    for (let i = 0; i < numSegments; i++) {
+      const seg = document.createElement("div");
+      seg.className = "segment";
+      document.body.appendChild(seg);
+      segments.push({ el: seg, x: 0, y: 0 });
+    }
+
+    // إحداثيات الماوس
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+
+    document.addEventListener("mousemove", e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function animate() {
+      // أول حلقة تروح للمكان الحالي للماوس
+      segments[0].x += (mouseX - segments[0].x) * 0.2;
+      segments[0].y += (mouseY - segments[0].y) * 0.2;
+      segments[0].el.style.transform = `translate(${segments[0].x}px, ${segments[0].y}px)`;
+
+      // باقي الحلقات تتبع اللي قبلها
+      for (let i = 1; i < numSegments; i++) {
+        segments[i].x += (segments[i - 1].x - segments[i].x) * 0.2;
+        segments[i].y += (segments[i - 1].y - segments[i].y) * 0.2;
+        segments[i].el.style.transform = `translate(${segments[i].x}px, ${segments[i].y}px)`;
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
